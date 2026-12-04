@@ -161,6 +161,8 @@ def rank_games(games):
         return []
     cand = []
     for g in games:
+        if not isinstance(g, dict) or not isinstance(g.get("id"), str):
+            continue
         if g.get("visits", 0) >= 25000:
             continue
         if g.get("days_since_release", 30) > 60:
@@ -191,7 +193,8 @@ def main():
             continue
         with open(os.path.join(in_dir, name), "r", encoding="utf-8") as fh:
             snap = json.load(fh)
-        ranked = rank_games(snap.get("games", []))
+        games = snap.get("games", []) if isinstance(snap, dict) else []
+        ranked = rank_games(games)
         out_name = name[:-3] + ".out"
         with open(os.path.join(out_dir, out_name), "w", encoding="utf-8") as fh:
             fh.write(json.dumps({"ranked": ranked}))
